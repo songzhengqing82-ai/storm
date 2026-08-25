@@ -1,9 +1,10 @@
 """
-STORM Wiki pipeline powered by DeepSeek models and You.com or Bing search engine.
+STORM Wiki pipeline powered by DeepSeek models and a configurable retriever.
 You need to set up the following environment variables to run this script:
     - DEEPSEEK_API_KEY: DeepSeek API key
     - DEEPSEEK_API_BASE: DeepSeek API base URL (default is https://api.deepseek.com)
     - YDC_API_KEY: You.com API key; BING_SEARCH_API_KEY: Bing Search API key, SERPER_API_KEY: Serper API key, BRAVE_API_KEY: Brave API key, or TAVILY_API_KEY: Tavily API key
+    - SEMANTIC_SCHOLAR_API_KEY: Optional Semantic Scholar API key for academic retrieval
 
 Output will be structured as below
 args.output_dir/
@@ -29,6 +30,7 @@ from knowledge_storm import (
 )
 from knowledge_storm.lm import DeepSeekModel
 from knowledge_storm.rm import (
+    AcademicRetriever,
     YouRM,
     BingSearch,
     BraveRM,
@@ -139,9 +141,15 @@ def main(args):
             rm = SearXNG(
                 searxng_api_key=os.getenv("SEARXNG_API_KEY"), k=engine_args.search_top_k
             )
+        case "academic":
+            rm = AcademicRetriever(
+                semantic_scholar_api_key=os.getenv("SEMANTIC_SCHOLAR_API_KEY"),
+                k=engine_args.search_top_k,
+            )
         case _:
             raise ValueError(
-                f'Invalid retriever: {args.retriever}. Choose either "bing", "you", "brave", "duckduckgo", "serper", "tavily", or "searxng"'
+                f"Invalid retriever: {args.retriever}. Choose one of: bing, you, "
+                "brave, duckduckgo, serper, tavily, searxng, or academic"
             )
 
     runner = STORMWikiRunner(engine_args, lm_configs, rm)
@@ -185,8 +193,17 @@ if __name__ == "__main__":
     parser.add_argument(
         "--retriever",
         type=str,
-        choices=["bing", "you", "brave", "serper", "duckduckgo", "tavily", "searxng"],
-        help="The search engine API to use for retrieving information.",
+        choices=[
+            "bing",
+            "you",
+            "brave",
+            "serper",
+            "duckduckgo",
+            "tavily",
+            "searxng",
+            "academic",
+        ],
+        help="The web or academic search API to use for retrieving information.",
     )
     parser.add_argument(
         "--model",

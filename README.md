@@ -256,6 +256,48 @@ python examples/storm_examples/run_storm_wiki_gpt.py \
 
 **To run STORM using your favorite language models or grounding on your own corpus:** Check out [examples/storm_examples/README.md](examples/storm_examples/README.md).
 
+### Academic STORM
+
+Academic STORM keeps the existing perspective generation, question generation,
+outline generation, and article generation pipeline, but grounds the research
+stage on papers retrieved from arXiv and Semantic Scholar.
+
+arXiv does not require an API key. A Semantic Scholar API key is optional, but
+recommended for a dedicated rate limit (the public unauthenticated quota is
+shared). Academic STORM automatically rate-limits, retries transient API errors,
+and caches repeated queries during a run. If you have an API key, add it to
+`secrets.toml`:
+
+```shell
+SEMANTIC_SCHOLAR_API_KEY="your_semantic_scholar_api_key"
+```
+
+Run the existing DeepSeek example with the academic retriever:
+
+```bash
+python examples/storm_examples/run_storm_wiki_deepseek.py \
+    --retriever academic \
+    --do-research \
+    --do-generate-outline \
+    --do-generate-article \
+    --do-polish-article
+```
+
+When prompted, enter a research topic such as:
+
+```text
+Large Language Model Agents
+```
+
+STORM will produce an academic-source-grounded literature review article, its
+outline, and references. The main output files are:
+
+- `storm_gen_outline.txt`: generated outline
+- `storm_gen_article.txt`: literature review article with citations
+- `storm_gen_article_polished.txt`: polished article, when enabled
+- `url_to_info.json`: references used by the generated article
+- `raw_search_results.json`: retrieved paper metadata and abstracts
+
 ### Co-STORM examples
 
 To run Co-STORM with `gpt` family models with default configurations,

@@ -7,6 +7,7 @@ import dspy
 import requests
 from dsp import backoff_hdlr, giveup_hdlr
 
+from .academic_retriever import AcademicRetriever
 from .utils import WebPageHelper
 
 
